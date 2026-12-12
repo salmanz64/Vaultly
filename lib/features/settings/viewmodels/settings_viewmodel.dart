@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/domain/enums.dart';
 import '../data/preferences_repository.dart';
+import '../domain/bank_account.dart';
 
 final preferencesControllerProvider =
     AsyncNotifierProvider<PreferencesController, AppPreferences>(
@@ -30,6 +31,9 @@ class PreferencesController extends AsyncNotifier<AppPreferences> {
   Future<void> setSmsBackfillDays(int days) =>
       apply((prefs) => prefs.copyWith(smsBackfillDays: days));
 
+  Future<void> setBankAccounts(List<BankAccount> accounts) =>
+      apply((prefs) => prefs.copyWith(bankAccounts: accounts));
+
   Future<void> setBudgetAlerts(bool enabled) =>
       apply((prefs) => prefs.copyWith(notifyBudgetWarnings: enabled));
 
@@ -44,6 +48,7 @@ class PreferencesController extends AsyncNotifier<AppPreferences> {
     await repo.setThemeMode(prefs.themeMode);
     await repo.setSmsTracking(prefs.smsTrackingEnabled);
     await repo.setSmsBackfillDays(prefs.smsBackfillDays);
+    await repo.setBankAccounts(prefs.bankAccounts);
     await repo.setBudgetAlerts(prefs.notifyBudgetWarnings);
     await repo.setDetectedAlerts(prefs.notifyDetectedTransactions);
     await repo.setMonthlySummary(prefs.notifyMonthlySummary);

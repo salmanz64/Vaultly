@@ -16,6 +16,9 @@ import '../../../shared/widgets/transaction_tile.dart';
 import '../../analytics/presentation/charts.dart';
 import '../../sms/presentation/transaction_review_screen.dart';
 import '../../sms/viewmodels/sms_controller.dart';
+import '../../settings/data/preferences_repository.dart';
+import '../../settings/domain/bank_account.dart';
+import '../../settings/viewmodels/settings_viewmodel.dart';
 import '../../transactions/presentation/transaction_detail_sheet.dart';
 import '../domain/dashboard_summary.dart';
 import '../viewmodels/home_viewmodel.dart';
@@ -46,6 +49,9 @@ class HomeScreen extends ConsumerWidget {
     final categoryLookup = {for (final c in categories) c.id: c};
     final trend = ref.watch(dashboardTrendProvider);
     final pendingReview = ref.watch(pendingReviewCountProvider).value ?? 0;
+    final prefs = ref.watch(preferencesControllerProvider).value ??
+        AppPreferences.defaults;
+    final bankNet = ref.watch(bankNetProvider);
     final theme = Theme.of(context);
 
     return CustomScrollView(
@@ -77,7 +83,12 @@ class HomeScreen extends ConsumerWidget {
         if (pendingReview > 0)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
               child: AppCard(
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -114,8 +125,17 @@ class HomeScreen extends ConsumerWidget {
           ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: _BalanceHero(summary: summary),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: _BalanceHero(
+              summary: summary,
+              bankAccounts: prefs.bankAccounts,
+              bankNet: bankNet,
+            ),
           ),
         ),
         SliverToBoxAdapter(
@@ -421,13 +441,42 @@ class _MonthSwitcher extends StatelessWidget {
   }
 }
 
-class _BalanceHero extends StatelessWidget {
-  const _BalanceHero({required this.summary});
+class _BalanceHero extends StatefulWidget {
+  const _BalanceHero({
+    required this.summary,
+    required this.bankAccounts,
+    required this.bankNet,
+  });
 
   final DashboardSummary summary;
+  final List<BankAccount> bankAccounts;
+  final Map<String, int> bankNet;
+
+  @override
+  State<_BalanceHero> createState() => _BalanceHeroState();
+}
+
+class _BalanceHeroState extends State<_BalanceHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 3),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 1.015)
+      .animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final summary = widget.summary;
+    final bankAccounts = widget.bankAccounts;
+    final bankNet = widget.bankNet;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final gradient = LinearGradient(
       colors: isDark ? AppColors.heroGradientDark : AppColors.heroGradient,
@@ -435,7 +484,9 @@ class _BalanceHero extends StatelessWidget {
       end: Alignment.bottomRight,
     );
 
-    return DecoratedBox(
+    return ScaleTransition(
+      scale: _scale,
+      child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius + 4),
@@ -518,9 +569,37 @@ class _BalanceHero extends StatelessWidget {
                 ),
               ],
             ),
+            if (bankAccounts.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xl),
+              for (final account in bankAccounts)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_outlined,
+                        size: 16,
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          '${account.name}: ${Money.format(account.balanceMinor + (bankNet[account.id] ?? 0))}',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),
+    ),
     );
   }
 }

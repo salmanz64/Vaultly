@@ -13,6 +13,7 @@ import '../../sms/presentation/merchant_rules_screen.dart';
 import '../../sms/presentation/sms_import_sheet.dart';
 import '../../sms/presentation/sms_permission_screen.dart';
 import '../../sms/presentation/transaction_review_screen.dart';
+import './bank_accounts_sheet.dart';
 import '../../sms/viewmodels/sms_controller.dart';
 import '../data/preferences_repository.dart';
 import '../viewmodels/app_lock_controller.dart';
@@ -359,6 +360,28 @@ class SettingsScreen extends ConsumerWidget {
                       isScrollControlled: true,
                       useSafeArea: true,
                       builder: (_) => const SmsImportSheet(),
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.account_balance_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      'Bank accounts',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    subtitle: Text(
+                      '${prefs.bankAccounts.length} configured',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (_) => const BankAccountsSheet(),
                     ),
                   ),
                 ],

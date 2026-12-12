@@ -1,6 +1,7 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/user_preferences_dao.dart';
 import '../../../core/domain/enums.dart';
+import '../domain/bank_account.dart';
 
 /// Typed facade over the generic key/value table.
 class AppPreferences {
@@ -8,6 +9,7 @@ class AppPreferences {
     required this.themeMode,
     required this.smsTrackingEnabled,
     required this.smsBackfillDays,
+    required this.bankAccounts,
     required this.notifyBudgetWarnings,
     required this.notifyDetectedTransactions,
     required this.notifyMonthlySummary,
@@ -16,6 +18,7 @@ class AppPreferences {
   final AppThemeMode themeMode;
   final bool smsTrackingEnabled;
   final int smsBackfillDays;
+  final List<BankAccount> bankAccounts;
   final bool notifyBudgetWarnings;
   final bool notifyDetectedTransactions;
   final bool notifyMonthlySummary;
@@ -24,6 +27,7 @@ class AppPreferences {
     themeMode: AppThemeMode.system,
     smsTrackingEnabled: false,
     smsBackfillDays: 90,
+    bankAccounts: [],
     notifyBudgetWarnings: true,
     notifyDetectedTransactions: true,
     notifyMonthlySummary: true,
@@ -33,6 +37,7 @@ class AppPreferences {
     AppThemeMode? themeMode,
     bool? smsTrackingEnabled,
     int? smsBackfillDays,
+    List<BankAccount>? bankAccounts,
     bool? notifyBudgetWarnings,
     bool? notifyDetectedTransactions,
     bool? notifyMonthlySummary,
@@ -41,6 +46,7 @@ class AppPreferences {
         themeMode: themeMode ?? this.themeMode,
         smsTrackingEnabled: smsTrackingEnabled ?? this.smsTrackingEnabled,
         smsBackfillDays: smsBackfillDays ?? this.smsBackfillDays,
+        bankAccounts: bankAccounts ?? this.bankAccounts,
         notifyBudgetWarnings: notifyBudgetWarnings ?? this.notifyBudgetWarnings,
         notifyDetectedTransactions:
             notifyDetectedTransactions ?? this.notifyDetectedTransactions,
@@ -57,6 +63,7 @@ class PreferencesRepository {
   static const _kTheme = 'theme_mode';
   static const _kSms = 'sms_tracking_enabled';
   static const _kSmsBackfillDays = 'sms_backfill_days';
+  static const _kBankAccounts = 'bank_accounts';
   static const _kBudgetAlerts = 'notify_budget_warnings';
   static const _kDetectedAlerts = 'notify_detected_transactions';
   static const _kMonthlySummary = 'notify_monthly_summary';
@@ -74,6 +81,7 @@ class PreferencesRepository {
       themeMode: themeMode,
       smsTrackingEnabled: await _bool(_kSms, false),
       smsBackfillDays: await _int(_kSmsBackfillDays, AppPreferences.defaults.smsBackfillDays),
+      bankAccounts: await _bankAccounts(),
       notifyBudgetWarnings: await _bool(_kBudgetAlerts, true),
       notifyDetectedTransactions: await _bool(_kDetectedAlerts, true),
       notifyMonthlySummary: await _bool(_kMonthlySummary, true),
@@ -99,6 +107,21 @@ class PreferencesRepository {
 
   Future<int> _int(String key, int fallback) async =>
       await _dao.getValue<int?>(key, (raw) => raw as int?) ?? fallback;
+
+  Future<List<BankAccount>> _bankAccounts() async {
+    final raw = await _dao.getValue<List<dynamic>?>(
+      _kBankAccounts,
+      (value) => value is List ? value : null,
+    );
+    if (raw == null) return const [];
+    return raw
+        .whereType<Map>()
+        .map((map) => BankAccount.fromJson(Map<String, dynamic>.from(map)))
+        .toList();
+  }
+
+  Future<void> setBankAccounts(List<BankAccount> accounts) =>
+      _dao.setValue<List<Map<String, dynamic>>>(_kBankAccounts, accounts.map((a) => a.toJson()).toList());
 
   Future<void> setSmsBackfillDays(int days) =>
       _dao.setValue<int>(_kSmsBackfillDays, days);

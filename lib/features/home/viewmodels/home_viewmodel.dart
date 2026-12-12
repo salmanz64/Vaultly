@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../core/domain/enums.dart';
 import '../../../core/utils/app_date.dart';
 import '../../../core/database/app_database.dart';
 import '../../analytics/domain/analytics_report.dart';
@@ -63,6 +64,19 @@ final dashboardTrendProvider = Provider<AnalyticsReport>((ref) {
     categories: categories,
     now: now,
   );
+});
+
+/// Net (income - expense) per bank account id, from all confirmed transactions.
+final bankNetProvider = Provider<Map<String, int>>((ref) {
+  final rows = ref.watch(allTransactionsProvider).value ?? const [];
+  final map = <String, int>{};
+  for (final row in rows) {
+    final id = row.bankAccountId;
+    if (id == null) continue;
+    final delta = row.type.isIncome ? row.amountMinor : -row.amountMinor;
+    map[id] = (map[id] ?? 0) + delta;
+  }
+  return map;
 });
 
 final dashboardProvider = Provider<DashboardSummary>((ref) {

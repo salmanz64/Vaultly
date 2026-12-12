@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/app_date.dart';
 import '../../../core/utils/money.dart';
 import '../../home/viewmodels/home_viewmodel.dart';
+import '../../settings/viewmodels/settings_viewmodel.dart';
 import '../../sms/viewmodels/sms_controller.dart';
 import '../data/transactions_repository.dart';
 
@@ -39,6 +40,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   late TransactionType _type;
   late PaymentMethod _payment;
   late String _categoryId;
+  late String? _bankAccountId;
   late DateTime _date;
 
   bool get _isEdit => widget.existing != null;
@@ -51,6 +53,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       _type = existing.type;
       _payment = existing.paymentMethod;
       _categoryId = existing.categoryId ?? _defaultCategory(existing.type);
+      _bankAccountId = existing.bankAccountId;
       _date = DateTime.fromMillisecondsSinceEpoch(existing.transactionDate);
       _amount.text = Money.toRupees(existing.amountMinor)
           .toStringAsFixed(existing.amountMinor % 100 == 0 ? 0 : 2);
@@ -62,6 +65,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       _type = widget.initialType;
       _payment = PaymentMethod.upi;
       _categoryId = _defaultCategory(_type);
+      _bankAccountId = null;
       _date = DateTime.now();
     }
   }
@@ -130,6 +134,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       merchantName: merchant.isEmpty ? null : merchant,
       description: _description.text.isEmpty ? null : _description.text,
       notes: _notes.text.isEmpty ? null : _notes.text,
+      bankAccountId: _bankAccountId,
     );
 
     FocusScope.of(context).unfocus();
@@ -269,6 +274,23 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 ],
                 onChanged: (value) =>
                     setState(() => _payment = value ?? _payment),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                initialValue: _bankAccountId,
+                decoration: const InputDecoration(labelText: 'Bank account'),
+                items: [
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('Uncategorised'),
+                  ),
+                  for (final account
+                      in (ref.watch(preferencesControllerProvider).value
+                              ?.bankAccounts ??
+                          const []))
+                    DropdownMenuItem(value: account.id, child: Text(account.name)),
+                ],
+                onChanged: (value) => setState(() => _bankAccountId = value),
               ),
               const SizedBox(height: AppSpacing.md),
               ListTile(

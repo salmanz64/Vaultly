@@ -19,6 +19,7 @@ class NewTransaction {
     this.merchantName,
     this.description,
     this.notes,
+    this.bankAccountId,
     this.referenceId,
     this.source = TransactionSource.manual,
     this.confidence,
@@ -35,6 +36,7 @@ class NewTransaction {
   final String? merchantName;
   final String? description;
   final String? notes;
+  final String? bankAccountId;
   final String? referenceId;
   final TransactionSource source;
   final double? confidence;
@@ -75,6 +77,7 @@ class TransactionsRepository {
         merchantName: Value(input.merchantName?.trim()),
         description: Value(input.description?.trim()),
         notes: Value(input.notes?.trim()),
+        bankAccountId: Value(input.bankAccountId),
         transactionDate: Value(input.date.millisecondsSinceEpoch),
         source: Value(input.source),
         referenceId: Value(input.referenceId),
@@ -114,6 +117,7 @@ class TransactionsRepository {
           merchantName: Value(input.merchantName?.trim()),
           description: Value(input.description?.trim()),
           notes: Value(input.notes?.trim()),
+          bankAccountId: Value(input.bankAccountId),
           transactionDate: Value(input.date.millisecondsSinceEpoch),
           updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ),

@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,8 +55,14 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
         },
         onUpgrade: (m, from, to) async {
-          // Phase 1 has a single schema version. Add explicit, ordered steps
-          // here as the schema evolves; never destructively recreate tables.
+          // Add explicit, ordered steps here as the schema evolves; never
+          // destructively recreate tables.
+          if (from < 2) {
+            await m.addColumn(transactions, transactions.bankAccountId);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_txn_bank ON transactions(bank_account_id)',
+            );
+          }
         },
       );
 

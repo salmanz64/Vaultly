@@ -1324,6 +1324,17 @@ class $TransactionsTable extends Transactions
       'REFERENCES categories (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _bankAccountIdMeta = const VerificationMeta(
+    'bankAccountId',
+  );
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+    'bank_account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<PaymentMethod, String>
   paymentMethod = GeneratedColumn<String>(
@@ -1490,6 +1501,7 @@ class $TransactionsTable extends Transactions
     amountMinor,
     type,
     categoryId,
+    bankAccountId,
     paymentMethod,
     merchantName,
     description,
@@ -1545,6 +1557,15 @@ class $TransactionsTable extends Transactions
       context.handle(
         _categoryIdMeta,
         categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+        _bankAccountIdMeta,
+        bankAccountId.isAcceptableOrUnknown(
+          data['bank_account_id']!,
+          _bankAccountIdMeta,
+        ),
       );
     }
     if (data.containsKey('merchant_name')) {
@@ -1674,6 +1695,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
       ),
+      bankAccountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_account_id'],
+      ),
       paymentMethod: $TransactionsTable.$converterpaymentMethod.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1756,6 +1781,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final int amountMinor;
   final TransactionType type;
   final String? categoryId;
+  final String? bankAccountId;
   final PaymentMethod paymentMethod;
   final String? merchantName;
   final String? description;
@@ -1776,6 +1802,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.amountMinor,
     required this.type,
     this.categoryId,
+    this.bankAccountId,
     required this.paymentMethod,
     this.merchantName,
     this.description,
@@ -1804,6 +1831,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     }
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
     }
     {
       map['payment_method'] = Variable<String>(
@@ -1853,6 +1883,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryId: categoryId == null && nullToAbsent
           ? const Value.absent()
           : Value(categoryId),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       paymentMethod: Value(paymentMethod),
       merchantName: merchantName == null && nullToAbsent
           ? const Value.absent()
@@ -1895,6 +1928,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       type: serializer.fromJson<TransactionType>(json['type']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       paymentMethod: serializer.fromJson<PaymentMethod>(json['paymentMethod']),
       merchantName: serializer.fromJson<String?>(json['merchantName']),
       description: serializer.fromJson<String?>(json['description']),
@@ -1920,6 +1954,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'amountMinor': serializer.toJson<int>(amountMinor),
       'type': serializer.toJson<TransactionType>(type),
       'categoryId': serializer.toJson<String?>(categoryId),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'paymentMethod': serializer.toJson<PaymentMethod>(paymentMethod),
       'merchantName': serializer.toJson<String?>(merchantName),
       'description': serializer.toJson<String?>(description),
@@ -1943,6 +1978,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     int? amountMinor,
     TransactionType? type,
     Value<String?> categoryId = const Value.absent(),
+    Value<String?> bankAccountId = const Value.absent(),
     PaymentMethod? paymentMethod,
     Value<String?> merchantName = const Value.absent(),
     Value<String?> description = const Value.absent(),
@@ -1963,6 +1999,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     amountMinor: amountMinor ?? this.amountMinor,
     type: type ?? this.type,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    bankAccountId: bankAccountId.present
+        ? bankAccountId.value
+        : this.bankAccountId,
     paymentMethod: paymentMethod ?? this.paymentMethod,
     merchantName: merchantName.present ? merchantName.value : this.merchantName,
     description: description.present ? description.value : this.description,
@@ -1989,6 +2028,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       paymentMethod: data.paymentMethod.present
           ? data.paymentMethod.value
           : this.paymentMethod,
@@ -2030,6 +2072,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('amountMinor: $amountMinor, ')
           ..write('type: $type, ')
           ..write('categoryId: $categoryId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('merchantName: $merchantName, ')
           ..write('description: $description, ')
@@ -2055,6 +2098,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     amountMinor,
     type,
     categoryId,
+    bankAccountId,
     paymentMethod,
     merchantName,
     description,
@@ -2079,6 +2123,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.amountMinor == this.amountMinor &&
           other.type == this.type &&
           other.categoryId == this.categoryId &&
+          other.bankAccountId == this.bankAccountId &&
           other.paymentMethod == this.paymentMethod &&
           other.merchantName == this.merchantName &&
           other.description == this.description &&
@@ -2101,6 +2146,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<int> amountMinor;
   final Value<TransactionType> type;
   final Value<String?> categoryId;
+  final Value<String?> bankAccountId;
   final Value<PaymentMethod> paymentMethod;
   final Value<String?> merchantName;
   final Value<String?> description;
@@ -2122,6 +2168,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.amountMinor = const Value.absent(),
     this.type = const Value.absent(),
     this.categoryId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.merchantName = const Value.absent(),
     this.description = const Value.absent(),
@@ -2144,6 +2191,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required int amountMinor,
     required TransactionType type,
     this.categoryId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     required PaymentMethod paymentMethod,
     this.merchantName = const Value.absent(),
     this.description = const Value.absent(),
@@ -2174,6 +2222,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<int>? amountMinor,
     Expression<String>? type,
     Expression<String>? categoryId,
+    Expression<String>? bankAccountId,
     Expression<String>? paymentMethod,
     Expression<String>? merchantName,
     Expression<String>? description,
@@ -2196,6 +2245,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (amountMinor != null) 'amount_minor': amountMinor,
       if (type != null) 'type': type,
       if (categoryId != null) 'category_id': categoryId,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (paymentMethod != null) 'payment_method': paymentMethod,
       if (merchantName != null) 'merchant_name': merchantName,
       if (description != null) 'description': description,
@@ -2220,6 +2270,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<int>? amountMinor,
     Value<TransactionType>? type,
     Value<String?>? categoryId,
+    Value<String?>? bankAccountId,
     Value<PaymentMethod>? paymentMethod,
     Value<String?>? merchantName,
     Value<String?>? description,
@@ -2242,6 +2293,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       amountMinor: amountMinor ?? this.amountMinor,
       type: type ?? this.type,
       categoryId: categoryId ?? this.categoryId,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       merchantName: merchantName ?? this.merchantName,
       description: description ?? this.description,
@@ -2279,6 +2331,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
     }
     if (paymentMethod.present) {
       map['payment_method'] = Variable<String>(
@@ -2340,6 +2395,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('amountMinor: $amountMinor, ')
           ..write('type: $type, ')
           ..write('categoryId: $categoryId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('merchantName: $merchantName, ')
           ..write('description: $description, ')
@@ -3819,6 +3875,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_txn_pending',
     'CREATE INDEX idx_txn_pending ON transactions (is_confirmed)',
   );
+  late final Index idxTxnBank = Index(
+    'idx_txn_bank',
+    'CREATE INDEX idx_txn_bank ON transactions (bank_account_id)',
+  );
   late final Index idxBudgetScope = Index(
     'idx_budget_scope',
     'CREATE UNIQUE INDEX idx_budget_scope ON budgets (scope_key, year, month)',
@@ -3874,6 +3934,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxTxnDedupe,
     idxTxnReference,
     idxTxnPending,
+    idxTxnBank,
     idxBudgetScope,
     idxBudgetPeriod,
     idxMerchantKey,
@@ -4947,6 +5008,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required int amountMinor,
       required TransactionType type,
       Value<String?> categoryId,
+      Value<String?> bankAccountId,
       required PaymentMethod paymentMethod,
       Value<String?> merchantName,
       Value<String?> description,
@@ -4970,6 +5032,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<int> amountMinor,
       Value<TransactionType> type,
       Value<String?> categoryId,
+      Value<String?> bankAccountId,
       Value<PaymentMethod> paymentMethod,
       Value<String?> merchantName,
       Value<String?> description,
@@ -5058,6 +5121,11 @@ class $$TransactionsTableFilterComposer
   get type => $composableBuilder(
     column: $table.type,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get bankAccountId => $composableBuilder(
+    column: $table.bankAccountId,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnWithTypeConverterFilters<PaymentMethod, PaymentMethod, String>
@@ -5203,6 +5271,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bankAccountId => $composableBuilder(
+    column: $table.bankAccountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get paymentMethod => $composableBuilder(
     column: $table.paymentMethod,
     builder: (column) => ColumnOrderings(column),
@@ -5338,6 +5411,11 @@ class $$TransactionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<TransactionType, String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
+  GeneratedColumn<String> get bankAccountId => $composableBuilder(
+    column: $table.bankAccountId,
+    builder: (column) => column,
+  );
+
   GeneratedColumnWithTypeConverter<PaymentMethod, String> get paymentMethod =>
       $composableBuilder(
         column: $table.paymentMethod,
@@ -5472,6 +5550,7 @@ class $$TransactionsTableTableManager
                 Value<int> amountMinor = const Value.absent(),
                 Value<TransactionType> type = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
+                Value<String?> bankAccountId = const Value.absent(),
                 Value<PaymentMethod> paymentMethod = const Value.absent(),
                 Value<String?> merchantName = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -5493,6 +5572,7 @@ class $$TransactionsTableTableManager
                 amountMinor: amountMinor,
                 type: type,
                 categoryId: categoryId,
+                bankAccountId: bankAccountId,
                 paymentMethod: paymentMethod,
                 merchantName: merchantName,
                 description: description,
@@ -5516,6 +5596,7 @@ class $$TransactionsTableTableManager
                 required int amountMinor,
                 required TransactionType type,
                 Value<String?> categoryId = const Value.absent(),
+                Value<String?> bankAccountId = const Value.absent(),
                 required PaymentMethod paymentMethod,
                 Value<String?> merchantName = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -5537,6 +5618,7 @@ class $$TransactionsTableTableManager
                 amountMinor: amountMinor,
                 type: type,
                 categoryId: categoryId,
+                bankAccountId: bankAccountId,
                 paymentMethod: paymentMethod,
                 merchantName: merchantName,
                 description: description,

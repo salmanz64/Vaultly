@@ -11,6 +11,7 @@ import 'sms_records.dart';
 @TableIndex(name: 'idx_txn_dedupe', columns: {#dedupeKey}, unique: true)
 @TableIndex(name: 'idx_txn_reference', columns: {#referenceId})
 @TableIndex(name: 'idx_txn_pending', columns: {#isConfirmed})
+@TableIndex(name: 'idx_txn_bank', columns: {#bankAccountId})
 class Transactions extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
@@ -19,6 +20,7 @@ class Transactions extends Table {
   TextColumn get categoryId => text()
       .nullable()
       .references(Categories, #id, onDelete: KeyAction.setNull)();
+  TextColumn get bankAccountId => text().nullable()();
   TextColumn get paymentMethod =>
       text().map(const PaymentMethodConverter())();
   TextColumn get merchantName => text().nullable()();

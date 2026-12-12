@@ -26,7 +26,8 @@ A private, offline-first personal expense & budget tracker for Android in India.
   monthly summaries; separate Android channels.
 - **Settings**: theme, notification toggles, SMS tracking (opt-in, with
   permission explanation screen), configurable SMS backfill window, privacy
-  lock (PIN in the Android keystore), import SMS manually (permission-free).
+  lock (PIN in the Android keystore), import SMS manually (permission-free),
+  and bank accounts (add/remove banks with name + current balance).
 
 ## Tech stack
 
