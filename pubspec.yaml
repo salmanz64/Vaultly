@@ -1,0 +1,46 @@
+name: vaultly
+description: "Vaultly — a private, offline-first personal expense and budget tracker for India."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^3.3.2
+
+  # Local persistence
+  # Pinned to the 2.29 line: later drift_dev releases require a newer
+  # analyzer than the one bundled with this Flutter SDK.
+  drift: ">=2.29.0 <2.30.0"
+  drift_flutter: ">=0.2.7 <0.2.8"
+
+  # Charts
+  fl_chart: ^1.3.2
+
+  # Notifications & secure settings
+  flutter_local_notifications: ^20.1.0
+  flutter_secure_storage: ^10.3.4
+
+  # Utilities
+  intl: ^0.20.3
+  uuid: ^4.7.0
+  path_provider: ^2.1.5
+  crypto: ^3.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ">=2.29.0 <2.30.0"
+  build_runner: ^2.4.15
+  mocktail: ^1.0.0
+
+flutter:
+  uses-material-design: true
