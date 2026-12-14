@@ -101,6 +101,8 @@ final incomingSmsProvider = StreamProvider<SmsProcessingResult>((ref) async* {
   final channel = ref.watch(smsChannelProvider);
   if (!await channel.hasPermission()) return;
   await channel.startObserving();
+  // Backfill messages that arrived while the app was closed.
+  await ref.read(smsControllerProvider).scanRecent();
 
   yield* channel.watchIncoming().asyncMap((message) async {
     final result = await ref.read(smsRepositoryProvider).process(message);
