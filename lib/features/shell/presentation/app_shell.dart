@@ -89,13 +89,13 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ),
-        floatingActionButton: _index == 4
-            ? null
-            : FloatingActionButton.extended(
+        floatingActionButton: (_index == 0 || _index == 1)
+            ? FloatingActionButton.extended(
                 onPressed: _openAddSheet,
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Add entry'),
-              ),
+              )
+            : null,
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (index) => setState(() => _index = index),
