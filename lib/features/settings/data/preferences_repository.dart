@@ -13,6 +13,7 @@ class AppPreferences {
     required this.notifyBudgetWarnings,
     required this.notifyDetectedTransactions,
     required this.notifyMonthlySummary,
+    required this.hasSeenWelcome,
   });
 
   final AppThemeMode themeMode;
@@ -22,6 +23,7 @@ class AppPreferences {
   final bool notifyBudgetWarnings;
   final bool notifyDetectedTransactions;
   final bool notifyMonthlySummary;
+  final bool hasSeenWelcome;
 
   static const defaults = AppPreferences(
     themeMode: AppThemeMode.system,
@@ -31,6 +33,7 @@ class AppPreferences {
     notifyBudgetWarnings: true,
     notifyDetectedTransactions: true,
     notifyMonthlySummary: true,
+    hasSeenWelcome: false,
   );
 
   AppPreferences copyWith({
@@ -41,6 +44,7 @@ class AppPreferences {
     bool? notifyBudgetWarnings,
     bool? notifyDetectedTransactions,
     bool? notifyMonthlySummary,
+    bool? hasSeenWelcome,
   }) =>
       AppPreferences(
         themeMode: themeMode ?? this.themeMode,
@@ -51,6 +55,7 @@ class AppPreferences {
         notifyDetectedTransactions:
             notifyDetectedTransactions ?? this.notifyDetectedTransactions,
         notifyMonthlySummary: notifyMonthlySummary ?? this.notifyMonthlySummary,
+        hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
       );
 }
 
@@ -67,6 +72,7 @@ class PreferencesRepository {
   static const _kBudgetAlerts = 'notify_budget_warnings';
   static const _kDetectedAlerts = 'notify_detected_transactions';
   static const _kMonthlySummary = 'notify_monthly_summary';
+  static const _kSeenWelcome = 'has_seen_welcome';
 
   Future<AppPreferences> load() async {
     final themeName = await _dao.getValue<String?>(
@@ -85,6 +91,7 @@ class PreferencesRepository {
       notifyBudgetWarnings: await _bool(_kBudgetAlerts, true),
       notifyDetectedTransactions: await _bool(_kDetectedAlerts, true),
       notifyMonthlySummary: await _bool(_kMonthlySummary, true),
+      hasSeenWelcome: await _bool(_kSeenWelcome, false),
     );
   }
 
@@ -134,4 +141,7 @@ class PreferencesRepository {
 
   Future<void> setMonthlySummary(bool enabled) =>
       _dao.setValue<bool>(_kMonthlySummary, enabled);
+
+  Future<void> setHasSeenWelcome(bool value) =>
+      _dao.setValue<bool>(_kSeenWelcome, value);
 }

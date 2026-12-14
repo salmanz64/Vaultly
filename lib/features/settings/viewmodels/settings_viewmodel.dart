@@ -43,6 +43,9 @@ class PreferencesController extends AsyncNotifier<AppPreferences> {
   Future<void> setMonthlySummary(bool enabled) =>
       apply((prefs) => prefs.copyWith(notifyMonthlySummary: enabled));
 
+  Future<void> setHasSeenWelcome(bool value) =>
+      apply((prefs) => prefs.copyWith(hasSeenWelcome: value));
+
   Future<void> _persist(AppPreferences prefs) async {
     final repo = ref.read(preferencesRepositoryProvider);
     await repo.setThemeMode(prefs.themeMode);
@@ -52,6 +55,7 @@ class PreferencesController extends AsyncNotifier<AppPreferences> {
     await repo.setBudgetAlerts(prefs.notifyBudgetWarnings);
     await repo.setDetectedAlerts(prefs.notifyDetectedTransactions);
     await repo.setMonthlySummary(prefs.notifyMonthlySummary);
+    await repo.setHasSeenWelcome(prefs.hasSeenWelcome);
   }
 
   /// Privacy control: removes all retained SMS-derived metadata.
