@@ -19,7 +19,7 @@ enum AnalyticsPreset {
 
 class AnalyticsRange {
   const AnalyticsRange({
-    this.preset = AnalyticsPreset.last6Months,
+    this.preset = AnalyticsPreset.thisMonth,
     this.custom,
   });
 

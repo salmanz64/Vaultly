@@ -622,7 +622,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Vaultly 1.0.0  ·  Offline by design',
+                    'Vaultly 1.0.0  ·  Offline by design\nMade by Salman',
                     style: theme.textTheme.bodySmall,
                     textAlign: TextAlign.center,
                   ),
