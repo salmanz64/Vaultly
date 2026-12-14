@@ -305,11 +305,23 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return FilterChip(
       label: Text(label),
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
+      labelStyle: TextStyle(
+        color: selected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
+      backgroundColor: colorScheme.surfaceContainerLow,
+      selectedColor: colorScheme.primaryContainer,
+      side: BorderSide(
+        color: selected
+            ? Colors.transparent
+            : colorScheme.outlineVariant.withValues(alpha: 0.6),
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
       ),

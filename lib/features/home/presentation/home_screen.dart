@@ -64,19 +64,27 @@ class HomeScreen extends ConsumerWidget {
               AppSpacing.lg,
               AppSpacing.md,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Greeting(month: month),
-                const SizedBox(height: AppSpacing.lg),
-                _MonthSwitcher(
-                  month: month,
-                  onPrevious: () =>
-                      ref.read(selectedMonthProvider.notifier).previous(),
-                  onNext: () => ref.read(selectedMonthProvider.notifier).next(),
-                  onTapLabel: () => _pickMonth(context, ref),
-                ),
-              ],
+            child: _MonthSwitcher(
+              month: month,
+              onPrevious: () =>
+                  ref.read(selectedMonthProvider.notifier).previous(),
+              onNext: () => ref.read(selectedMonthProvider.notifier).next(),
+              onTapLabel: () => _pickMonth(context, ref),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: _BalanceHero(
+              summary: summary,
+              bankAccounts: prefs.bankAccounts,
+              bankNet: bankNet,
             ),
           ),
         ),
@@ -123,21 +131,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: _BalanceHero(
-              summary: summary,
-              bankAccounts: prefs.bankAccounts,
-              bankNet: bankNet,
-            ),
-          ),
-        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -320,66 +313,6 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Greeting extends StatelessWidget {
-  const _Greeting({required this.month});
-
-  final DateTime month;
-
-  @override
-  Widget build(BuildContext context) {
-    final hour = DateTime.now().hour;
-    final greeting = hour < 12
-        ? 'Good morning'
-        : hour < 17
-            ? 'Good afternoon'
-            : 'Good evening';
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Row(
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: isDark ? AppColors.heroGradientDark : AppColors.heroGradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.auto_awesome_rounded,
-            color: Colors.white,
-            size: 22,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$greeting,',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Your money, at a glance',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
           ),
         ),
       ],
