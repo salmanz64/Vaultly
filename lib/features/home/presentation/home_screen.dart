@@ -341,18 +341,24 @@ class _Greeting extends StatelessWidget {
             ? 'Good afternoon'
             : 'Good evening';
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Row(
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(
+              colors: isDark ? AppColors.heroGradientDark : AppColors.heroGradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
           ),
-          child: Icon(
-            AppIcons.fromName('shield'),
-            color: theme.colorScheme.onPrimaryContainer,
+          child: const Icon(
+            Icons.auto_awesome_rounded,
+            color: Colors.white,
+            size: 22,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -361,13 +367,17 @@ class _Greeting extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                greeting,
-                style: theme.textTheme.bodySmall,
+                '$greeting,',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
-                'Here is your money story',
-                style: theme.textTheme.titleLarge,
+                'Your money, at a glance',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -393,50 +403,98 @@ class _MonthSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        IconButton.filledTonal(
-          onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left_rounded),
-          style: IconButton.styleFrom(
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-          ),
+    final colorScheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: InkWell(
-            onTap: onTapLabel,
-            borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppDate.monthLabel(month),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(
-                    Icons.expand_more_rounded,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
+      ),
+      child: Row(
+        children: [
+          _MonthNavButton(
+            icon: Icons.chevron_left_rounded,
+            onPressed: onPrevious,
+            tooltip: 'Previous month',
+          ),
+          Expanded(
+            child: InkWell(
+              onTap: onTapLabel,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 16,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        AppDate.monthLabel(month),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.1,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        IconButton.filledTonal(
-          onPressed: onNext,
-          icon: const Icon(Icons.chevron_right_rounded),
-          style: IconButton.styleFrom(
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          _MonthNavButton(
+            icon: Icons.chevron_right_rounded,
+            onPressed: onNext,
+            tooltip: 'Next month',
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MonthNavButton extends StatelessWidget {
+  const _MonthNavButton({
+    required this.icon,
+    required this.onPressed,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        foregroundColor: colorScheme.onSurface,
+        backgroundColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
+        minimumSize: const Size(38, 38),
+        maximumSize: const Size(38, 38),
+        padding: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-      ],
+      ),
     );
   }
 }
